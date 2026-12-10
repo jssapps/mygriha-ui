@@ -9,8 +9,10 @@ export function formatInr(amount: number): string {
   return `₹${amount.toLocaleString("en-IN")}`;
 }
 
-export function formatPriceRange(min: number, max: number): string {
-  if (min === max) return `${formatInr(min)} onwards`;
+export function formatPriceRange(min?: number, max?: number): string {
+  if (min === undefined && max === undefined) return "Price on request";
+  if (min === undefined) return `Up to ${formatInr(max as number)}`;
+  if (max === undefined || min === max) return `${formatInr(min)} onwards`;
   return `${formatInr(min)} – ${formatInr(max)}`;
 }
 
@@ -29,4 +31,19 @@ export function salesStageLabel(stage: "pre-launch" | "eoi-open" | "bookings-ope
     "eoi-open": "EOI Open",
     "bookings-open": "Bookings Opening Soon",
   }[stage];
+}
+
+/** Lowest and highest published prices across a project's configurations — undefined when none are published. */
+export function projectPriceBounds(configurations: { priceMinInr?: number; priceMaxInr?: number }[]): {
+  min?: number;
+  max?: number;
+} {
+  const mins = configurations.map((c) => c.priceMinInr).filter((v): v is number => v !== undefined);
+  const maxs = configurations
+    .map((c) => c.priceMaxInr ?? c.priceMinInr)
+    .filter((v): v is number => v !== undefined);
+  return {
+    min: mins.length ? Math.min(...mins) : undefined,
+    max: maxs.length ? Math.max(...maxs) : undefined,
+  };
 }

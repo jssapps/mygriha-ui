@@ -12,8 +12,9 @@ export interface ProjectConfiguration {
   label: string;
   carpetAreaSqftMin: number;
   carpetAreaSqftMax: number;
-  priceMinInr: number;
-  priceMaxInr: number;
+  /** Leave both price fields undefined when no confirmed price list exists — the UI shows "Price on request" instead of a guess. */
+  priceMinInr?: number;
+  priceMaxInr?: number;
 }
 
 export interface FloorPlan {
@@ -26,6 +27,8 @@ export interface FloorPlan {
 export interface ProjectImages {
   hero: string;
   gallery: string[];
+  /** Optional, index-aligned captions for `gallery` (e.g. "Clubhouse"). */
+  galleryLabels?: string[];
 }
 
 export interface ProjectLocation {
@@ -49,6 +52,7 @@ export type LandmarkCategory =
   | "Hospital"
   | "School"
   | "Road"
+  | "Shopping"
   | "Upcoming";
 
 export interface NearbyLandmark {
@@ -75,6 +79,11 @@ export interface BuilderInfo {
   completedProjects?: number;
   ongoingProjects?: number;
   awards?: string[];
+}
+
+export interface InvestReason {
+  title: string;
+  body: string;
 }
 
 export interface ConstructionUpdate {
@@ -120,5 +129,19 @@ export interface Project {
   builderInfo?: BuilderInfo;
   /** Undefined for pre-construction projects — components skip rendering the section entirely. */
   constructionUpdate?: ConstructionUpdate;
+  /** Highlight-card values; undefined renders a "Pending" card rather than a guess. */
+  floors?: string;
+  parking?: string;
+  security?: string;
+  powerBackup?: string;
+  /** Overview section heading; falls back to a generic one. */
+  overviewTitle?: string;
+  /** Amenities section intro; falls back to a generic one built from the counts. */
+  amenitiesIntro?: string;
+  /** Project-specific "Why Invest" points — the section is hidden when empty. */
+  whyInvest?: InvestReason[];
+  /** Search-snippet overrides; buildProjectSeoMeta builds them from the data when undefined. */
+  seoTitle?: string;
+  seoDescription?: string;
   featured: boolean;
 }

@@ -5,7 +5,7 @@ import { buildBreadcrumbJsonLd } from "@/lib/jsonld";
 
 export const metadata: Metadata = {
   title: "About Us",
-  description: `${SITE_NAME} is a private property advisory representing a curated set of newly launched apartment projects along Bangalore's Electronic City corridor.`,
+  description: `${SITE_NAME} is a private property advisory representing a curated set of newly launched apartment projects across Bangalore's Electronic City and Varthur–Gunjur corridors.`,
   alternates: { canonical: "/about" },
 };
 
@@ -49,8 +49,9 @@ export default function AboutPage() {
             so rather than filling in a number that sounds plausible.
           </p>
           <p>
-            We work a focused corridor — Electronic City to Chandapura —
-            covered in depth rather than a sprawling list covered thinly.
+            We work a few focused corridors — Electronic City to Chandapura,
+            and Varthur to Gunjur in East Bengaluru — covered in depth rather
+            than a sprawling list covered thinly.
             As we onboard and verify further projects directly with
             builders, our roster will grow, deliberately, one project at a
             time.

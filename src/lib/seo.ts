@@ -29,8 +29,12 @@ export function buildProjectSeoMeta(project: Project): { title: string; descript
       ? `${firstConfig}–${lastConfig}`
       : (firstConfig ?? "");
 
-  const title = `${STATUS_TITLE_PHRASE[project.status]} Near ${project.location.city} | ${project.name}`;
-  const description = `${project.name} ${STATUS_DESCRIPTION_PHRASE[project.status]} near ${project.location.city} in ${project.location.locality}, Bangalore — ${configRange} flats by ${project.builder}, a flat for investment or self-use on the Hosur Road corridor.`;
+  const title =
+    project.seoTitle ??
+    `${STATUS_TITLE_PHRASE[project.status]} Near ${project.location.city} | ${project.name}`;
+  const description =
+    project.seoDescription ??
+    `${project.name} ${STATUS_DESCRIPTION_PHRASE[project.status]} near ${project.location.city} in ${project.location.locality}, Bangalore — ${configRange} flats by ${project.builder}, a flat for investment or self-use.`;
 
   return { title, description };
 }

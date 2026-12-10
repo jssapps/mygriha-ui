@@ -1,12 +1,12 @@
 import type { FaqItem, Project } from "@/types/project";
 import type { BlogPost } from "@/types/post";
+import { projectPriceBounds } from "@/lib/format";
 import { CONTACT_EMAIL, CONTACT_PHONE_TEL, SITE_NAME, SITE_TAGLINE } from "@/lib/constants";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://example.com";
 
 export function buildRealEstateJsonLd(project: Project, path: string) {
-  const prices = project.configurations.map((c) => c.priceMinInr);
-  const maxPrices = project.configurations.map((c) => c.priceMaxInr);
+  const { min: lowPrice, max: highPrice } = projectPriceBounds(project.configurations);
 
   return {
     "@context": "https://schema.org",
@@ -28,13 +28,17 @@ export function buildRealEstateJsonLd(project: Project, path: string) {
       latitude: project.location.lat,
       longitude: project.location.lng,
     },
-    offers: {
-      "@type": "AggregateOffer",
-      priceCurrency: "INR",
-      lowPrice: Math.min(...prices),
-      highPrice: Math.max(...maxPrices),
-      availability: "https://schema.org/PreOrder",
-    },
+    ...(lowPrice !== undefined
+      ? {
+          offers: {
+            "@type": "AggregateOffer",
+            priceCurrency: "INR",
+            lowPrice,
+            highPrice: highPrice ?? lowPrice,
+            availability: "https://schema.org/PreOrder",
+          },
+        }
+      : {}),
     ...(project.reraStatus === "registered" && project.reraId
       ? { identifier: project.reraId }
       : {}),

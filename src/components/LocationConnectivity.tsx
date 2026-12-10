@@ -9,6 +9,7 @@ const CATEGORY_ORDER: LandmarkCategory[] = [
   "Road",
   "Hospital",
   "School",
+  "Shopping",
   "Upcoming",
 ];
 

@@ -12,7 +12,7 @@ export default function Footer() {
           </Link>
           <p className="mt-3 max-w-xs text-sm leading-relaxed text-sand-900/60">
             A private advisory for a curated set of newly launched apartment
-            projects along Bangalore&apos;s Electronic City corridor — every
+            projects across Bangalore&apos;s Electronic City and Varthur–Gunjur corridors — every
             project vetted and documented before it appears here.
           </p>
         </div>

@@ -1,12 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Project } from "@/types/project";
-import { formatInr } from "@/lib/format";
+import { formatInr, projectPriceBounds } from "@/lib/format";
 import SalesStageBadges from "@/components/SalesStageBadges";
 
 export default function ProjectCard({ project }: { project: Project }) {
-  const prices = project.configurations.map((c) => c.priceMinInr);
-  const minPrice = Math.min(...prices);
+  const { min: minPrice } = projectPriceBounds(project.configurations);
   const configLabels = project.configurations.map((c) => c.label).join(" · ");
 
   return (
@@ -32,7 +31,7 @@ export default function ProjectCard({ project }: { project: Project }) {
         <p className="mt-0.5 text-sm text-sand-900/50">{project.location.locality}, {project.location.city}</p>
         <p className="mt-2 text-sm text-sand-900/70">{configLabels}</p>
         <p className="mt-2 text-sm font-semibold tabular-nums text-sky-700">
-          {formatInr(minPrice)} onwards
+          {minPrice !== undefined ? `${formatInr(minPrice)} onwards` : "Price on request"}
         </p>
       </div>
     </Link>

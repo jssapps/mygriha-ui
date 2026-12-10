@@ -1,0 +1,17 @@
+Signature Premier · Instagram reel (30 s, 1080×1920) — presented by MyGriha.in
+
+Brand
+- MyGriha logo and lotus mark: MyGriha.in (owner's own artwork, from mygriha-ui/public/brand).
+- Project facts (Signature Premier by Signature Dwellings): from the Signature Premier e-brochure supplied by MyGriha.in.
+  All tower, pool and map pictures are drawn in code as artist's impressions; no brochure images are used.
+
+Music and sound (original score and foley, made in code)
+- Piano: "Salamander Grand Piano V3" by Alexander Holm, licensed under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/)
+- Samples (CC0): VS Chamber Orchestra: Community Edition (Versilian Studios), Versilian Community Sample Library (Versilian Studios)
+- Foley synthesised procedurally (no third-party recordings).
+
+Fonts (SIL Open Font License 1.1, from Google Fonts)
+- Limelight (Nicole Fally / Sorkin Type), Poiret One (Denis Masharov), Italiana (Santiago Orozco), Josefin Sans (Santiago Orozco)
+
+Film-making tools
+- Lemo-Opuscar library (MIT) — Art Deco style engine (deco.js, type.js, cam.js), render and mux tools.

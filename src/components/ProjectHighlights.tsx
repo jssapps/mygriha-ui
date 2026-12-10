@@ -96,21 +96,25 @@ const ICONS = {
 };
 
 /**
- * Builds the highlight-card list from real project data. Fields the data
- * model doesn't have yet (floors, power backup) — or that a given project
- * hasn't confirmed (open space, clubhouse size, amenities count) — are
- * marked `pending` rather than invented. See src/data/projects.ts for sourcing.
+ * Builds the highlight-card list from real project data. Anything a given
+ * project hasn't confirmed (floors, parking, power backup, open space,
+ * clubhouse size, amenities count…) is marked `pending` rather than
+ * invented. See src/data/projects.ts for sourcing.
  */
 export function buildHighlights(project: Project): Highlight[] {
   return [
     { label: "Land Area", value: `${project.totalAreaAcres} acres`, icon: ICONS.land },
     { label: "Towers", value: `${project.totalTowers}`, icon: ICONS.towers },
-    { label: "Total Apartments", value: `${project.totalUnits}+`, icon: ICONS.units },
+    { label: "Total Apartments", value: `${project.totalUnits}`, icon: ICONS.units },
     project.openSpacePercent !== undefined
       ? { label: "Open Space", value: `${project.openSpacePercent}%`, icon: ICONS.openSpace }
       : { label: "Open Space", value: "Pending", icon: ICONS.pending, pending: true },
-    { label: "Floors", value: "Pending", icon: ICONS.pending, pending: true },
-    { label: "Parking", value: "900+ spaces", icon: ICONS.parking },
+    project.floors !== undefined
+      ? { label: "Floors", value: project.floors, icon: ICONS.towers }
+      : { label: "Floors", value: "Pending", icon: ICONS.pending, pending: true },
+    project.parking !== undefined
+      ? { label: "Parking", value: project.parking, icon: ICONS.parking }
+      : { label: "Parking", value: "Pending", icon: ICONS.pending, pending: true },
     project.clubhouseAreaSqft !== undefined
       ? {
           label: "Clubhouse Size",
@@ -121,8 +125,12 @@ export function buildHighlights(project: Project): Highlight[] {
     project.amenitiesCount !== undefined
       ? { label: "Amenities", value: `${project.amenitiesCount}+`, icon: ICONS.amenities }
       : { label: "Amenities", value: "Pending", icon: ICONS.pending, pending: true },
-    { label: "Security", value: "24/7 CCTV", icon: ICONS.security },
-    { label: "Power Backup", value: "Pending", icon: ICONS.pending, pending: true },
+    project.security !== undefined
+      ? { label: "Security", value: project.security, icon: ICONS.security }
+      : { label: "Security", value: "Pending", icon: ICONS.pending, pending: true },
+    project.powerBackup !== undefined
+      ? { label: "Power Backup", value: project.powerBackup, icon: ICONS.amenities }
+      : { label: "Power Backup", value: "Pending", icon: ICONS.pending, pending: true },
     {
       label: "RERA Status",
       value:

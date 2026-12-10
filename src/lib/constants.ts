@@ -18,7 +18,7 @@ export const ALL_PROJECTS_LABEL = "All Projects";
 export const AUTHORIZED_CHANNEL_PARTNER_LABEL = "Authorized channel partner";
 
 export const SITE_TAGLINE =
-  "A private property advisory for newly launched apartment projects along Bangalore's Electronic City corridor — curated access, direct builder pricing, no brokerage.";
+  "A private property advisory for newly launched apartment projects across Bangalore's Electronic City and Varthur–Gunjur corridors — curated access, direct builder pricing, no brokerage.";
 
 // Digits only, with country code, no "+" or spaces (wa.me format).
 export const WHATSAPP_NUMBER = "916361302887";

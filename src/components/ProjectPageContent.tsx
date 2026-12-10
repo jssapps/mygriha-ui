@@ -1,6 +1,6 @@
 import Image from "next/image";
 import type { Project } from "@/types/project";
-import { formatInr, formatPriceRange } from "@/lib/format";
+import { formatInr, formatPriceRange, projectPriceBounds } from "@/lib/format";
 import { buildRealEstateJsonLd, buildFaqJsonLd, buildBreadcrumbJsonLd } from "@/lib/jsonld";
 import JsonLd from "@/components/JsonLd";
 import SalesStageBadges from "@/components/SalesStageBadges";
@@ -53,10 +53,16 @@ export default function ProjectPageContent({
   breadcrumb: { name: string; path: string }[];
 }) {
   const configLabels = project.configurations.map((c) => c.label).join("/");
-  const minPrice = Math.min(...project.configurations.map((c) => c.priceMinInr));
-  const maxPrice = Math.max(...project.configurations.map((c) => c.priceMaxInr));
+  const { min: minPrice, max: maxPrice } = projectPriceBounds(project.configurations);
   const firstConfig = project.configurations[0]?.label;
   const lastConfig = project.configurations[project.configurations.length - 1]?.label;
+  const configPhrase = firstConfig === lastConfig ? `${firstConfig}` : `${firstConfig} to ${lastConfig}`;
+  const towerPhrase =
+    project.totalTowers === 1 ? "A single tower" : `${project.totalTowers} towers`;
+  const towersNoun = project.totalTowers === 1 ? "the tower" : `all ${project.totalTowers} towers`;
+  const hasSpecs = project.specifications.some((g) => g.items.length > 0);
+  const whyInvest = project.whyInvest ?? [];
+  const sections = SECTIONS.filter((s) => s.id !== "why-invest" || whyInvest.length > 0);
 
   const jsonLd = buildRealEstateJsonLd(project, path);
   const faqJsonLd = buildFaqJsonLd(project.faqs);
@@ -102,11 +108,9 @@ export default function ProjectPageContent({
             </div>
 
             <h1 className="mt-5 font-display text-4xl font-bold leading-[1.1] text-white sm:text-6xl">
-              {project.totalTowers} towers on {project.totalAreaAcres} acres —{" "}
-              <span className="text-earth-400">
-                {firstConfig} to {lastConfig}
-              </span>{" "}
-              homes from {formatInr(minPrice)}
+              {towerPhrase} on {project.totalAreaAcres} acres —{" "}
+              <span className="text-earth-400">{configPhrase}</span>{" "}
+              {minPrice !== undefined ? <>homes from {formatInr(minPrice)}</> : <>homes only</>}
             </h1>
 
             <p className="mt-5 max-w-lg text-base text-sand-50/85 sm:text-lg">{project.tagline}.</p>
@@ -151,13 +155,13 @@ export default function ProjectPageContent({
         </div>
       </div>
 
-      <SectionNav items={SECTIONS} />
+      <SectionNav items={sections} />
 
       <>
         <BriefSection
           id="overview"
           eyebrow="The Opportunity"
-          title="Built around open ground, not around itself"
+          title={project.overviewTitle ?? "What makes this project stand out"}
           intro={project.description}
         >
           <ProjectHighlights highlights={buildHighlights(project)} />
@@ -178,8 +182,9 @@ export default function ProjectPageContent({
         >
           <ConfigurationTable configurations={project.configurations} />
           <p className="mt-3 text-xs text-sand-900/50">
-            Prices shown are indicative and subject to change — confirm the
-            current price list with the advisory team before booking.
+            {minPrice !== undefined
+              ? "Prices shown are indicative and subject to change — confirm the current price list with the advisory team before booking."
+              : "Prices are shared on request — ask the advisory team for the current cost sheet and any running offers."}
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
             <OpenLeadPopupButton intent="brochure" className={buttonClasses("secondary")}>
@@ -208,11 +213,14 @@ export default function ProjectPageContent({
           id="amenities"
           eyebrow="Amenities"
           title="Amenities designed for modern living"
-          intro={`${
-            project.amenitiesCount !== undefined
-              ? `${project.amenitiesCount}+ lifestyle amenities, all shared`
-              : "Every amenity below is shared"
-          } across all ${project.totalTowers} towers — laid out around the landscaped core, not squeezed into leftover space.`}
+          intro={
+            project.amenitiesIntro ??
+            `${
+              project.amenitiesCount !== undefined
+                ? `${project.amenitiesCount}+ lifestyle amenities, all shared`
+                : "Every amenity below is shared"
+            } across ${towersNoun}.`
+          }
           tone="muted"
         >
           <AmenitiesList amenities={project.amenities} />
@@ -222,13 +230,21 @@ export default function ProjectPageContent({
           id="specifications"
           eyebrow="Specifications"
           title="Build quality, category by category"
-          intro={`Full spec-sheet details are pending confirmation from ${project.builder} — categories below will be filled in once the brochure spec sheet is available.`}
+          intro={
+            hasSpecs
+              ? `As listed in ${project.builder}'s brochure specification sheet — "or equivalent" makes are at the builder's discretion, so confirm finishes at booking.`
+              : `Full spec-sheet details are pending confirmation from ${project.builder} — categories below will be filled in once the brochure spec sheet is available.`
+          }
         >
           <Specifications specifications={project.specifications} />
         </BriefSection>
 
         <BriefSection id="gallery" eyebrow="Gallery" title="A closer look" tone="muted">
-          <Gallery images={project.images.gallery} alt={project.name} labels={GALLERY_LABELS} />
+          <Gallery
+            images={project.images.gallery}
+            alt={project.name}
+            labels={project.images.galleryLabels ?? GALLERY_LABELS}
+          />
         </BriefSection>
 
         <BriefSection
@@ -244,14 +260,16 @@ export default function ProjectPageContent({
           />
         </BriefSection>
 
-        <BriefSection
-          id="why-invest"
-          eyebrow="Why Invest"
-          title={`Is ${project.name} a good flat for investment near ${project.location.city}?`}
-          tone="muted"
-        >
-          <WhyInvest />
-        </BriefSection>
+        {whyInvest.length > 0 && (
+          <BriefSection
+            id="why-invest"
+            eyebrow="Why Invest"
+            title={`Is ${project.name} a good flat for investment near ${project.location.city}?`}
+            tone="muted"
+          >
+            <WhyInvest reasons={whyInvest} />
+          </BriefSection>
+        )}
 
         {project.constructionUpdate && (
           <BriefSection
